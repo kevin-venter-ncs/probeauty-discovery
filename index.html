@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Probeauty: Pre-Meeting Discovery</title>
+<style>
+  :root{
+    --navy:#2C3E50; --cyan:#02A6FC; --orange:#F5A623;
+    --ink:#2C3E50; --muted:#5B6B7A; --line:#E2E6EA; --bg:#F4F6F8; --zebra:#F7F9FB;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.55; font-size:16px;
+  }
+  .wrap{ max-width:760px; margin:0 auto; background:#fff; box-shadow:0 1px 24px rgba(44,62,80,.08); }
+
+  /* Header */
+  .header{ background:var(--navy); color:#fff; padding:30px 32px 26px; }
+  .header img{ height:38px; display:block; margin-bottom:18px; }
+  .header h1{ font-size:28px; font-weight:700; margin:0 0 8px; letter-spacing:-.3px; }
+  .header .meta{ font-size:13.5px; color:#C5D0DA; margin:0; }
+  .gradbar{ height:5px; background:linear-gradient(90deg,var(--cyan),var(--orange)); }
+
+  .body{ padding:28px 32px 36px; }
+
+  /* Intro */
+  .intro{ color:var(--muted); font-size:15px; }
+  .intro p{ margin:0 0 12px; }
+  .intro ol{ margin:0 0 12px; padding-left:22px; }
+  .intro ol li{ margin:0 0 8px; }
+  .intro ol b{ color:var(--navy); }
+  .intro .sign{ color:var(--navy); font-weight:600; }
+
+  /* Section headings */
+  h2.sec{
+    font-size:20px; color:var(--navy); margin:34px 0 6px; padding-bottom:8px;
+    border-bottom:2px solid var(--line); position:relative;
+  }
+  h2.sec::after{ content:""; position:absolute; left:0; bottom:-2px; width:60px; height:2px;
+    background:linear-gradient(90deg,var(--cyan),var(--orange)); }
+  .sec-hint{ color:var(--muted); font-size:14px; margin:8px 0 20px; }
+
+  /* Questions */
+  .q{ margin:0 0 22px; }
+  .q label.ql{ display:flex; gap:11px; align-items:flex-start; margin-bottom:9px; font-weight:600; color:var(--navy); }
+  .q .num{ flex:0 0 auto; width:25px; height:25px; border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--orange)); color:#fff; font-size:13px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; }
+  .q .qtext{ flex:1; font-size:15.5px; }
+  .q .qtext .lead{ display:block; }
+  textarea, input[type=text]{
+    width:100%; border:1.5px solid var(--line); border-radius:8px; padding:11px 13px;
+    font-family:inherit; font-size:15px; color:var(--ink); background:#fff; resize:vertical;
+  }
+  textarea{ min-height:66px; }
+  textarea:focus, input[type=text]:focus{ outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(2,166,252,.12); }
+
+  /* Systems grid */
+  .sys{ border:1.5px solid var(--line); border-radius:10px; padding:14px 16px; margin:0 0 12px; }
+  .sys .top{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  .sys .name{ font-weight:600; color:var(--navy); font-size:15.5px; }
+  .sys .name span{ display:block; font-weight:400; color:var(--muted); font-size:12.5px; }
+  .seg{ display:inline-flex; border:1.5px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg label{ cursor:pointer; }
+  .seg label span{ display:block; padding:7px 14px; font-size:13.5px; color:var(--muted); border-right:1.5px solid var(--line); user-select:none; }
+  .seg label:last-child span{ border-right:none; }
+  .seg input{ position:absolute; opacity:0; pointer-events:none; }
+  .seg label input:checked + span{ background:var(--navy); color:#fff; font-weight:600; }
+  .sys .note{ margin-top:11px; }
+  .sys .note input{ font-size:14px; }
+  .sys.other .othername{ margin-bottom:11px; }
+
+  .legend{ font-size:13px; color:var(--muted); margin:6px 0 0; }
+
+  /* Submit */
+  .actions{ margin-top:32px; }
+  button.submit{
+    background:var(--navy); color:#fff; border:none; border-radius:9px; padding:15px 30px;
+    font-size:16px; font-weight:600; cursor:pointer; font-family:inherit; width:100%;
+    transition:opacity .15s;
+  }
+  button.submit:hover{ opacity:.92; }
+  button.submit:disabled{ opacity:.55; cursor:default; }
+  .priv{ font-size:12.5px; color:var(--muted); text-align:center; margin:14px 0 0; }
+
+  /* Footer */
+  .footer{ background:var(--navy); color:#C5D0DA; font-size:12.5px; padding:16px 32px; text-align:center; }
+  .footer b{ color:#fff; font-weight:600; }
+
+  /* Thank you */
+  .thanks{ display:none; padding:60px 32px; text-align:center; }
+  .thanks .check{ width:64px; height:64px; border-radius:50%; margin:0 auto 20px;
+    background:linear-gradient(135deg,var(--cyan),var(--orange)); display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:32px; }
+  .thanks h2{ color:var(--navy); font-size:24px; margin:0 0 10px; }
+  .thanks p{ color:var(--muted); font-size:15px; max-width:460px; margin:0 auto 8px; }
+
+  @media (max-width:560px){
+    .header, .body, .footer{ padding-left:20px; padding-right:20px; }
+    .seg label span{ padding:7px 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <img src="logo-white.png" alt="NC South">
+    <h1>Probeauty: Pre-Meeting Discovery</h1>
+    <p class="meta">Prepared by NC South for Nicky Quinn &nbsp;&middot;&nbsp; Ahead of Wed 2 July 2026</p>
+  </div>
+  <div class="gradbar"></div>
+
+  <form id="discoveryForm" class="body">
+    <div class="intro">
+      <p>Hi Nicky,</p>
+      <p>Thanks again for the opportunity to look at Probeauty's systems with you. To make our time on 2 July as productive as possible, here's a short pre-meeting pack in two parts:</p>
+      <ol>
+        <li><b>Ten quick questions.</b> Answer what's easy. Even partial answers help us arrive up to speed, so we can spend the meeting on solutions rather than fact-finding.</li>
+        <li><b>A current systems check.</b> A one-tap Keep / Improve / Replace rating for each tool you use.</li>
+      </ol>
+      <p>Nothing here is a commitment. It's purely to help us prepare. There are no required fields, so answer as much or as little as you like.</p>
+      <p class="sign">Kevin, NC South</p>
+    </div>
+
+    <h2 class="sec">Ten questions</h2>
+
+    <div class="q"><label class="ql" for="q1"><span class="num">1</span><span class="qtext"><b class="lead">One order, end to end.</b> Could you walk us through a single order as it works today, including every system it passes through and every place a person has to handle it?</span></label><textarea id="q1" name="q1"></textarea></div>
+    <div class="q"><label class="ql" for="q2"><span class="num">2</span><span class="qtext"><b class="lead">Volume.</b> Roughly how many orders a day do you process, and how much does that swing across the week or season?</span></label><textarea id="q2" name="q2"></textarea></div>
+    <div class="q"><label class="ql" for="q3"><span class="num">3</span><span class="qtext"><b class="lead">Manual vs. judgement.</b> Of those orders, what proportion genuinely need a human decision (credit, pricing, stock query), and what proportion is pure re-keying that could be automated?</span></label><textarea id="q3" name="q3"></textarea></div>
+    <div class="q"><label class="ql" for="q4"><span class="num">4</span><span class="qtext"><b class="lead">The handoffs.</b> How does an order get from the website into Accredo today, and from there to Online Distribution for fulfilment? (Re-keyed by hand, file import, or a live connection?)</span></label><textarea id="q4" name="q4"></textarea></div>
+    <div class="q"><label class="ql" for="q5"><span class="num">5</span><span class="qtext"><b class="lead">Accredo.</b> Which product and version are you on (Mercury/Saturn, v5+), is the Web API switched on, and who is your Accredo partner or QSP?</span></label><textarea id="q5" name="q5"></textarea></div>
+    <div class="q"><label class="ql" for="q6"><span class="num">6</span><span class="qtext"><b class="lead">3PL connection.</b> How do you exchange orders and tracking with Online Distribution today? A portal you log into, files, email, or an API?</span></label><textarea id="q6" name="q6"></textarea></div>
+    <div class="q"><label class="ql" for="q7"><span class="num">7</span><span class="qtext"><b class="lead">HubSpot setup.</b> Which Hubs are you using (Marketing, Sales, Service, Ops), what tier (Starter, Pro, Enterprise), and who administers it internally?</span></label><textarea id="q7" name="q7"></textarea></div>
+    <div class="q"><label class="ql" for="q8"><span class="num">8</span><span class="qtext"><b class="lead">The new website.</b> What platform is the current shop on, what's driving the rebuild, and would you be open to us reviewing the new proposal with you when it lands on or after 3 July?</span></label><textarea id="q8" name="q8"></textarea></div>
+    <div class="q"><label class="ql" for="q9"><span class="num">9</span><span class="qtext"><b class="lead">Wholesale needs.</b> What B2B features must the new site support? (e.g. account login, customer-specific pricing, credit terms, bulk or repeat ordering, minimum order quantities.)</span></label><textarea id="q9" name="q9"></textarea></div>
+    <div class="q"><label class="ql" for="q10"><span class="num">10</span><span class="qtext"><b class="lead">Success &amp; commercials.</b> What does "success" look like at 6 and 12 months, what's your rough timeline, and is there a budget you're working within?</span></label><textarea id="q10" name="q10"></textarea></div>
+
+    <h2 class="sec">Current systems check</h2>
+    <p class="sec-hint">Tap a rating for each tool and add a quick note if you like. Add anything we've missed in the "Other" box at the bottom.</p>
+
+    <!-- system row template repeated -->
+    <div class="sys">
+      <div class="top">
+        <div class="name">Website / online shop<span>Customer-facing ordering</span></div>
+        <div class="seg">
+          <label><input type="radio" name="website_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="website_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="website_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="website_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">Accredo ERP<span>Invoicing, stock, pricing, AR</span></div>
+        <div class="seg">
+          <label><input type="radio" name="accredo_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="accredo_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="accredo_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="accredo_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">HubSpot Marketing<span>Campaigns, email, lead capture</span></div>
+        <div class="seg">
+          <label><input type="radio" name="hsmkt_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="hsmkt_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="hsmkt_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="hsmkt_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">HubSpot Sales<span>CRM, pipeline, rep activity</span></div>
+        <div class="seg">
+          <label><input type="radio" name="hssales_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="hssales_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="hssales_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="hssales_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">HubSpot mobile (iOS app)<span>Reps in the field</span></div>
+        <div class="seg">
+          <label><input type="radio" name="hsmobile_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="hsmobile_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="hsmobile_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="hsmobile_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">Online Distribution (3PL)<span>Pick, pack, dispatch</span></div>
+        <div class="seg">
+          <label><input type="radio" name="threepl_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="threepl_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="threepl_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="threepl_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">Accounting / finance<span>If separate from Accredo</span></div>
+        <div class="seg">
+          <label><input type="radio" name="accounting_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="accounting_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="accounting_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="accounting_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">Email / docs<span>Microsoft 365, Google, etc.</span></div>
+        <div class="seg">
+          <label><input type="radio" name="emaildocs_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="emaildocs_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="emaildocs_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="emaildocs_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys">
+      <div class="top">
+        <div class="name">Reporting / dashboards<span>How you see the numbers</span></div>
+        <div class="seg">
+          <label><input type="radio" name="reporting_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="reporting_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="reporting_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="reporting_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <div class="sys other">
+      <div class="othername"><input type="text" name="other_name" placeholder="Other tool (name it here)"></div>
+      <div class="top">
+        <div class="name">Other</div>
+        <div class="seg">
+          <label><input type="radio" name="other_rating" value="Keep"><span>Keep</span></label>
+          <label><input type="radio" name="other_rating" value="Improve"><span>Improve</span></label>
+          <label><input type="radio" name="other_rating" value="Replace"><span>Replace</span></label>
+        </div>
+      </div>
+      <div class="note"><input type="text" name="other_note" placeholder="Note (optional)"></div>
+    </div>
+
+    <p class="legend"><b>Keep</b> = works well, leave it &nbsp;&middot;&nbsp; <b>Improve</b> = right tool, underused &nbsp;&middot;&nbsp; <b>Replace</b> = wrong fit, holding us back</p>
+
+    <h2 class="sec">To finish</h2>
+    <div class="q"><label class="ql" for="fix_one"><span class="qtext">If you could fix <b>one</b> system or process tomorrow, what would it be?</span></label><textarea id="fix_one" name="fix_one"></textarea></div>
+    <div class="q"><label class="ql" for="most_frustration"><span class="qtext">Which tool causes the most day-to-day frustration?</span></label><textarea id="most_frustration" name="most_frustration"></textarea></div>
+    <div class="q"><label class="ql" for="paying_unused"><span class="qtext">Anything you're paying for but barely using?</span></label><textarea id="paying_unused" name="paying_unused"></textarea></div>
+
+    <div class="actions">
+      <button type="submit" class="submit" id="submitBtn">Send to NC South</button>
+      <p class="priv">Your answers go straight to Kevin at NC South. Nothing is shared elsewhere.</p>
+    </div>
+  </form>
+
+  <div class="thanks" id="thanks">
+    <div class="check">&#10003;</div>
+    <h2>Thank you, Nicky</h2>
+    <p>Your answers are with us. They'll make our conversation on 2 July much sharper, and we'll come prepared to talk solutions.</p>
+    <p>See you then. &mdash; Kevin, NC South</p>
+  </div>
+
+  <div class="footer"><b>NC South</b> &nbsp;&middot;&nbsp; Your AI &amp; Automation partner</div>
+</div>
+
+<script>
+  // ====== CONFIG: paste the Apps Script Web App URL here after deploying ======
+  var ENDPOINT = "REPLACE_WITH_APPS_SCRIPT_URL";
+  // ===========================================================================
+
+  var form = document.getElementById("discoveryForm");
+  var btn  = document.getElementById("submitBtn");
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = "Sending...";
+
+    var data = new URLSearchParams(new FormData(form));
+
+    if (ENDPOINT.indexOf("REPLACE_") === 0) {
+      // Not wired up yet: avoid a confusing failure during setup.
+      alert("Form endpoint not configured yet. (Set ENDPOINT in index.html.)");
+      btn.disabled = false; btn.textContent = "Send to NC South";
+      return;
+    }
+
+    fetch(ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: data.toString()
+    }).then(function(){
+      showThanks();
+    }).catch(function(){
+      // no-cors gives an opaque response; treat reaching this as best-effort done
+      showThanks();
+    });
+  });
+
+  function showThanks(){
+    form.style.display = "none";
+    document.getElementById("thanks").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+</body>
+</html>
